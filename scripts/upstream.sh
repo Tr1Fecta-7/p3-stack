@@ -26,13 +26,18 @@ sync_cache() {
 
 up() { git -C "$CACHE" "$@"; }
 
-resolve() { up rev-parse --verify "${1:-origin/main}^{commit}"; }
+# An empty REF or HEAD means upstream HEAD. The cache clone's own HEAD is a stale local branch.
+resolve() {
+  local ref="${1:-origin/main}"
+  [[ "$ref" == HEAD ]] && ref=origin/main
+  up rev-parse --verify "$ref^{commit}"
+}
 
 # Upstream path (relative to UPSTREAM_PATH) -> p3-stack path, or "-" when p3-stack does not port it.
 map_path() {
   case "$1" in
     .cursor-plugin/*|plugin.json|assets/*|automations/*|docs/*|LICENSE|.gitignore) echo "-" ;;
-    skills/poteto-mode/scripts/check-plan.mjs|skills/poteto-mode/scripts/worktree-audit.sh) echo "skills/p3-mode/${1#skills/poteto-mode/}" ;;
+    skills/poteto-mode/scripts/worktree-audit.sh) echo "skills/p3-mode/${1#skills/poteto-mode/}" ;;
     skills/poteto-mode/scripts/*) echo "-" ;;
     skills/poteto-mode/*) echo "skills/p3-mode/${1#skills/poteto-mode/}" ;;
     skills/poteto-help/*) echo "skills/p3-help/${1#skills/poteto-help/}" ;;
