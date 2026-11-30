@@ -24,16 +24,16 @@ If you are a delegated worker, your brief names exactly one file. Write only tha
 | `control-ui`, `control-cli` (from cursor-team-kit) | `preview_*` browser tools and `device_*` simulator tools; `preview_recording_start`/`preview_recording_stop` and `device_screenshot` for evidence; `browser.preview` shows a file to the user. |
 | `~/.cursor/rules/pstack-models.mdc`, `/add-plugin` | `setup-p3` writes `p3-models.md`; install is a symlink of `skills/*` into `.agents/skills/` (Codex), plus `.claude/skills/` (Claude threads) with `--claude`, under `--global` (home) or `--project PATH`. No default scope (see README). |
 | `poteto-mode`, `poteto-agent`, `poteto-help`, `setup-pstack` | `p3-mode`, `p3-agent`, `p3-help`, `setup-p3`. |
-| `subagent_type: "poteto-agent"` | A brief that opens with "Load the `p3-agent` skill first." `delegate_task` has no agent types. Skills install where every worker can load them by name. |
+| `subagent_type: "poteto-agent"` | A brief that opens with `Read <abs p3-mode path>/worker.md before anything else.`, then "Load the `p3-agent` skill first." `delegate_task` has no agent types. Skills install where every worker can load them by name. |
 | Cursor custom modes ("press option+enter") | Skills are invoked by name (`/p3-mode`). No mode toggles. |
 
 Everything else in pstack transfers as written: the principles, the playbook shapes, the brief template, the reply style, the autonomy rules. Adopt it.
 
 ## Role names
 
-Code work reads its line in `p3-models.md`: `feature, refactoring`, `bug-fix`, `perf-issue`, `hillclimb`. Prose and judgment read `judgment and prose`; the hardest changes read `hardest tasks`.
+Code work reads its line in `p3-models.md`: `feature, refactoring`, `bug-fix`, `perf-issue`, `hillclimb`. Prose and judgment read `judgment and prose`.
 
-Panels and investigators: `how explorer`, `how explainer`, `why investigators`, `why synthesizer`, `arena runners`, `arena cross-judge pool`, `swarm workers`, `architect runners`, `interrogate reviewers`, `reflect tooling`, `reflect judgment, divergent, synthesizer`.
+Panels and workers: `arena runners`, `arena cross-judge pool`, `swarm workers`, `interrogate reviewers`.
 
 Keep these names exactly.
 
@@ -49,7 +49,7 @@ Keep these names exactly.
 ## Layout
 
 - `skills/<name>/SKILL.md` is a skill. `skills/principle-*/SKILL.md` are the short principles.
-- `skills/p3-mode/SKILL.md` is the mode router; its playbooks live in `skills/p3-mode/playbooks/`.
+- `skills/p3-mode/SKILL.md` is the mode router; its playbooks live in `skills/p3-mode/playbooks/`, and `skills/p3-mode/worker.md` holds the rules every delegate reads first.
 - Upstream's `agents/` live in skills, because `install.sh` installs only `skills/*` and a worker in another project can load a skill by name but cannot find a repo path. `poteto-agent.md` is the `p3-agent` skill, which is model-invocable so workers can load it. `comment-sicko.md` is `skills/no-comments/references/comment-sicko.md`, pasted into the brief by `no-comments`. Keep their wording as close to upstream as the map allows.
 
 ## T3 tool quick reference
@@ -69,7 +69,7 @@ Keep these names exactly.
 `UPSTREAM` pins the pstack commit p3-stack matches. `scripts/upstream.sh` caches a clone of cursor/plugins and diffs pstack against that pin. Port upstream diffs. Never copy upstream files over p3 files.
 
 1. `scripts/upstream.sh status` lists the upstream commits since the pin.
-2. `scripts/upstream.sh files` maps each changed upstream file to its p3-stack path. `(new in p3-stack)` needs a fresh port. `(not ported)` is Cursor-only: manifests, assets, `docs/guide`, the `poteto-mode/scripts` that T3 tools replace (`watch-pr`, `orch`, their build files), benny automations. `check-plan.mjs` and `worktree-audit.sh` are ported into `skills/p3-mode/scripts/` with small T3 changes (plan markers, recent-activity check), so port their diffs by hand like any skill file.
+2. `scripts/upstream.sh files` maps each changed upstream file to its p3-stack path. `(new in p3-stack)` needs a fresh port. `(not ported)` is Cursor-only: manifests, assets, `docs/guide`, the `poteto-mode/scripts` that T3 tools replace (`watch-pr`, `orch`, their build files), benny automations. `worktree-audit.sh` is ported into `skills/p3-mode/scripts/` with a small T3 change (the recent-activity check), so port its diffs by hand like any skill file.
 3. For each mapped file, read `scripts/upstream.sh diff HEAD <upstream-path>` and carry the change into the p3 file through the map above. A cut in upstream is a cut in p3. Model-slug swaps have no p3 equivalent.
 4. A `(not ported)` change whose intent still applies, such as a `watch-pr` fix whose rule `watch_pull_request` doesn't cover, moves into the playbook prose that replaced it.
 5. Add a `CHANGES.md` entry with the upstream range and version, what was ported, and what was skipped and why. Then run `scripts/upstream.sh pin`.

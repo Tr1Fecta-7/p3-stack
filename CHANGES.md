@@ -2,6 +2,35 @@
 
 Every pstack sync and every p3-only change, newest first. `UPSTREAM` holds the pstack commit the latest sync reached. See [AGENTS.md](AGENTS.md#syncing-with-upstream-pstack) for the sync steps.
 
+## 2026-11-30: sync pstack 0.15.36 → 0.15.49
+
+Upstream range `5866df5..8377190` (cursor/plugins, `pstack/`).
+
+### Ported
+
+- **Shorter skill texts** (2f87c85). The 14 principle leaves, `unslop` (rule numbers kept, so "rule 14" still resolves), `technical-writing`, and `sharpen`'s new last line asking the agent to prototype choices an experiment can settle (bf0c7cd). Copied verbatim.
+- **how, why, reflect and architect lose their panels** (bf0c7cd, 2f87c85). Each is one file, and every `references/` file under them is deleted, including p3's T3-edited prompts. T3 wiring: `how` spawns one read-only `delegate_task` on the parent model; `reflect` reads the thread with `t3_thread_read`/`t3_thread_search` and keeps p3's destination paragraph (2026-10-26); `why` and `architect` are verbatim. `recall` runs its own per-source investigators as read-only `delegate_task` briefs, its explorer on the parent model. `teach`, `blast-radius`, `no-comments`, and `comment-sicko` stop pointing at the cut internals.
+- **Eight roles retired.** `how explorer`, `how explainer`, `why investigators`, `why synthesizer`, `reflect tooling`, `reflect judgment, divergent, synthesizer`, `architect runners`, and `hardest tasks` leave AGENTS.md, `setup-p3`, and `p3-mode`. This reverses AGENTS.md's role list, not its rule: the remaining names are still kept exactly. In place of `hardest tasks`, a model stronger than the role's line runs only when the user names it or after two failed runs of the same brief.
+- **p3-mode** (2f87c85). Eleven short triggers, a shorter Subagents section (no role above xhigh, trivial edits on `swarm workers`, only `arena`, `swarm`, and `interrogate` set their own roles, a second opinion from another provider), a one-paragraph reply rule, the `## Comments` section deleted, and a names-only playbook list without the `skip:` rule. T3 wiring and the p3-only "Delegates end with nothing running" paragraph are kept.
+- **`worker.md`, the operator's rules for every agent** (2f87c85). Shipped at `skills/p3-mode/worker.md` with "kickoff" read as "brief" and `link_pull_request` added to the PR rule. Every brief's first line is `Read <path>/worker.md before anything else.` with the absolute folder path, then "Load the `p3-agent` skill first." for code-writing delegates, and `p3-agent` itself reads `../p3-mode/worker.md`. This reverses the 0.15.21 skip of absolute paths: a Claude delegate on an install made without `--claude` cannot load `p3-agent` by name but can read a path. A delegate on another machine cannot read the parent's path; revisit if that comes up.
+- **Orchestrate playbook deleted** (2f87c85). Large, cross-cutting, or unattended work routes to `figure-it-out`. This drops p3's 2026-11-11 T3 rewrite, as upstream cut its own. `p3-help` and the README follow.
+- **Multi-phase plan in five steps, `check-plan.mjs` deleted** (2f87c85). Reverses the 2026-10-12 decision to ship the script. `scripts/upstream.sh` no longer maps it.
+- **Babysit in six rules, Opening a PR in three paragraphs** (2f87c85). Babysit drops its `background` mode and keeps `watch_pull_request`, `unwatch_pull_request`, and `link_pull_request`. Opening a PR keeps worktree isolation through `delegate_task` `isolation: "worktree"` or `t3_thread_launch`, opens ready with `gh pr create`, and links every layer. Autopilot-full step 2 gains the owner's `--force-with-lease` rebase that babysit already pointed at. Autopilot-stack and `benchmark-checklist` drop pointers to the cut sections. Six playbooks say "Trace X" for "`how` over X", architect is used "for the shape", and Eval's dispatch agents run on `swarm workers` at medium.
+- **Arena's shorter fallback chains** (2f87c85). A refused runner falls back within its provider or is dropped. The judge keeps the provider rule and the `t3_thread_configure` lookup; the "another provider from `orchestrator_capabilities`" fallback from 2026-11-11 is cut. `show-me-your-work`'s reviewer runs on another provider's model.
+- **setup-p3 caps at xhigh** (2f87c85). `unlimited` is gone and a saved one becomes `large`; the budget lowers each role from its own target (xhigh for code and judgment, high for swarm and panels). Fresh runs give one strong model to code, prose, judgment, and swarm, and one panel seat per vendor. Two models from one vendor count as one for the cross-judge. A new `# defaults: 1` line marks the file; a file without it is migrated (retired roles dropped, `unlimited` → `large`, efforts capped at xhigh) and `p3-mode` asks once per session to rerun `/setup-p3`. Upstream's slug-based migration has no p3 equivalent.
+- **statechart** (bf0c7cd, 0b46ec3, 4d5593e). SANY errors give the spec's line and column; arrows into a parent end at its border; native Windows and `\r\n` line ends work (`janitor.ts`, `kill.ts`); and `/statechart FILE.lean THEOREM` charts a Lean 4 proof (`scripts/lean/**`, Lean v4.34.1 via mise on first use). Every non-test file copied verbatim. `p3-help`'s row follows.
+- **New skill `reframe`** (2dd5c0c, 9e278fe). Typed-only. Teaches the expert words for what you're building, listing the problems a vague description could be first. Copied verbatim. Added to `p3-help` and the README skill list.
+
+### p3-only
+
+- **`scripts/upstream.sh` resolves `HEAD` to `origin/main`.** `HEAD` used to resolve inside the cached clone, where it pointed at a stale 0.15.20 branch, so `diff HEAD` printed a reversed, stale diff.
+
+### Skipped
+
+- **Model slugs** (bf0c7cd, 2f87c85, e58dd04, dd24b67): Opus-first defaults, the Gemini Neon seat, Opus always `-fast` (p3 adds fast only from `p3-models.md`), `generalPurpose` spawns, and `p3-agent`'s `model:` frontmatter.
+- **statechart tests** (`scripts/test/**`), `check-plan.test.ts`, `scripts/package.json`, the shipping watch-pr flags, babysit's Origin forge lines, `docs/guide`, `docs/harness`, benny, manifests, version bumps, and README row wording. p3 does not ship them, and its README lists names only.
+- **swarm, automate-me, figure-it-out**: only slug and speed wording changed, which p3 already dropped.
+
 ## 2026-11-11: sync pstack 0.15.34 → 0.15.36
 
 Upstream range `519d36a..5866df5` (cursor/plugins, `pstack/`).
