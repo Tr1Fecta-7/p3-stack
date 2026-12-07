@@ -2,6 +2,21 @@
 
 Every pstack sync and every p3-only change, newest first. `UPSTREAM` holds the pstack commit the latest sync reached. See [AGENTS.md](AGENTS.md#syncing-with-upstream-pstack) for the sync steps.
 
+## 2026-12-07: sync pstack 0.15.49 → 0.15.51
+
+Upstream range `8377190..dc596cc` (cursor/plugins, `pstack/`).
+
+### Ported
+
+- **New skill `no-prose`** (aa9d1df). Typed-only. Audits agent-facing markdown, turns enforceable claims into code, types, lints, or tests, and prunes surviving prose by a 3-arm blinded ablation. T3 wiring: the scope list adds `.agents/skills/**` and `.claude/skills/**`, the Eval link points at `p3-mode`, and step 3.4 reads each run's thread with `t3_thread_read`/`t3_thread_search`. It keeps `.cursor/rules/**` and `.cursor/skills/**` on purpose, as audit targets in repos that also use Cursor, not as a Cursor mechanism. This is the one exception to the definition-of-done grep for `.cursor`. Added to `p3-help` (row and close call against `/correct`) and the README skill list.
+- **Eval playbook controls** (aa9d1df). Scale the design to the change, preregister with a paired control, negative-control task, and ablation, grade deterministically before the judge, swap A/B order and check verbosity bias, pilot the baseline, run `k >= 2` trials per cell, audit adherence and contamination with intention-to-treat totals, and show blinded pairs for prose. p3's `delegate_task` wiring, `swarm workers` at medium for dispatch-only agents, and thread reads in place of `agent-transcripts/` are kept.
+- **Recipes** (aa9d1df). `/reframe` under Understand, which the 0.15.49 sync missed, and `/no-prose` under Review and ship.
+- **statechart prose tightening** (eb55343). `SKILL.md` and `references/render.md` were still identical to the pin, so the diff applied verbatim. Adds the `Open goal` outcome and puts the SVG `<style>` block inside the root `<svg>`.
+
+### Skipped
+
+- `docs/guide` (the `/no-prose` section), `plugin.json`, `.cursor-plugin/plugin.json`, the version bump, `harness/`, and README row and example-prompt wording. p3 does not ship them, and its README lists names only.
+
 ## 2026-11-30: sync pstack 0.15.36 → 0.15.49
 
 Upstream range `5866df5..8377190` (cursor/plugins, `pstack/`).
